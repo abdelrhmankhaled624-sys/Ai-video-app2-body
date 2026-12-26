@@ -27,7 +27,7 @@ export default function handler(req, res) {
           .trim();
         return {
           name,
-          title: cleanTitle || "صورة",
+          title: cleanTitle || "assets/knight.jpg",
           url: `/assets/${encodeURIComponent(name)}`
         };
       });
