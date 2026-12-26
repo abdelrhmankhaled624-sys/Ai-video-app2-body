@@ -120,7 +120,7 @@
       font-size: 1.15rem;
     }
 
-    .actions-row {
+    .tabs {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
@@ -138,7 +138,13 @@
       transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
     }
 
-    .tab:hover { transform: translateY(-1px); border-color: rgba(56, 189, 248, 0.5); }
+    .tab:hover { transform: translateY(-1px); }
+    .tab.active {
+      background: linear-gradient(135deg, var(--accent), #fb7185);
+      color: #090b12;
+      border-color: transparent;
+      font-weight: 700;
+    }
 
     .showcase-grid {
       display: grid;
@@ -166,7 +172,7 @@
     }
 
     .art-box {
-      height: 190px;
+      height: 170px;
       position: relative;
       background: linear-gradient(160deg, rgba(255, 255, 255, 0.05), rgba(15, 23, 42, 0.85));
       display: grid;
@@ -192,15 +198,14 @@
       place-items: center;
       font-size: 1.35rem;
       font-weight: 800;
-      letter-spacing: 0.5px;
       color: #e2e8f0;
       background:
         repeating-linear-gradient(
           -45deg,
           rgba(255, 255, 255, 0.03),
           rgba(255, 255, 255, 0.03) 12px,
-          rgba(56, 189, 248, 0.08) 12px,
-          rgba(56, 189, 248, 0.08) 24px
+          rgba(56, 189, 248, 0.09) 12px,
+          rgba(56, 189, 248, 0.09) 24px
         );
       border-bottom: 1px dashed rgba(255, 255, 255, 0.16);
     }
@@ -208,7 +213,7 @@
     .preset-body { padding: 12px 14px 14px; }
     .preset-tag { font-size: 0.74rem; color: var(--accent); font-weight: 700; }
     .preset-title { margin: 4px 0 0; font-size: 0.98rem; font-weight: 700; }
-    .preset-desc { margin: 6px 0 0; font-size: 0.8rem; color: var(--muted); line-height: 1.45; word-break: break-word; }
+    .preset-sub { margin: 6px 0 0; font-size: 0.78rem; color: var(--muted); word-break: break-word; }
 
     .workspace {
       margin-top: 22px;
@@ -359,16 +364,21 @@
     <header class="hero">
       <div>
         <h1>استوديو توليد الفيديو بالذكاء الاصطناعي</h1>
-        <p>قراءة تلقائية لصور <code>assets/</code> عبر <code>/api/assets</code> — متصل بـ Replicate عبر Vercel Serverless</p>
+        <p>شخصيات • أنيميشن • كارتون • حيوانات — دمج القوالب مع <code>/api/assets</code> عبر Vercel Serverless</p>
       </div>
       <div class="badge"><span class="dot"></span> حماية السيرفر مفعّلة</div>
     </header>
 
     <div class="section-title">
-      <h2>صور المجلد (assets)</h2>
-      <div class="actions-row">
-        <span class="status-pill" id="assetsCount">0 صور</span>
-        <button class="tab" id="reloadAssetsBtn" type="button">تحديث الصور</button>
+      <h2>قوالب الشخصيات وصور المجلد (assets)</h2>
+      <div class="tabs" id="tabs">
+        <button class="tab active" data-cat="all" type="button">الكل</button>
+        <button class="tab" data-cat="characters" type="button">شخصيات</button>
+        <button class="tab" data-cat="animation" type="button">أنيميشن</button>
+        <button class="tab" data-cat="cartoon" type="button">كارتون</button>
+        <button class="tab" data-cat="animals" type="button">حيوانات</button>
+        <button class="tab" data-cat="assets" type="button">ملفات assets</button>
+        <button class="tab" id="reloadAssetsBtn" type="button">تحديث</button>
       </div>
     </div>
 
@@ -456,15 +466,64 @@
   <script>
     (function () {
       const grid = document.getElementById("presetsGrid");
-      const assetsCount = document.getElementById("assetsCount");
+      const tabs = document.getElementById("tabs");
       const reloadAssetsBtn = document.getElementById("reloadAssetsBtn");
       const form = document.getElementById("genForm");
       const stage = document.getElementById("stage");
       const statusPill = document.getElementById("statusPill");
       const submitBtn = document.getElementById("submitBtn");
 
-      let presets = [];
-      let selectedId = "";
+      const BASE_PRESETS = [
+        {
+          id: "char-knight",
+          cat: "characters",
+          tag: "شخصيات",
+          title: "فارس المستقبل في ضباب النيون",
+          style: "cinematic",
+          ratio: "9:16",
+          quality: "1080p",
+          motion: "slow push in",
+          assetNames: ["knight.jpg", "knight.png", "knight.webp"]
+        },
+        {
+          id: "anim-spirit",
+          cat: "animation",
+          tag: "أنيميشن",
+          title: "روح الغابة المضيئة",
+          style: "anime",
+          ratio: "16:9",
+          quality: "1080p",
+          motion: "aerial drone orbit",
+          assetNames: ["spirit.jpg", "spirit.png", "spirit.webp"]
+        },
+        {
+          id: "cart-bot",
+          cat: "cartoon",
+          tag: "كارتون",
+          title: "روبوت كارتون 3D مرح",
+          style: "3d cartoon",
+          ratio: "1:1",
+          quality: "1080p",
+          motion: "smooth dolly",
+          assetNames: ["bot.jpg", "bot.png", "bot.webp"]
+        },
+        {
+          id: "ani-fox",
+          cat: "animals",
+          tag: "حيوانات",
+          title: "ثعلب ثلجي عند الشروق",
+          style: "wildlife documentary",
+          ratio: "16:9",
+          quality: "1080p",
+          motion: "dynamic tracking",
+          assetNames: ["fox.jpg", "cat-snow.jpg", "fox.png", "cat-snow.png"]
+        }
+      ];
+
+      let assetFiles = [];
+      let allItems = BASE_PRESETS.map((p) => ({ ...p, url: "" }));
+      let activeCat = "all";
+      let selectedId = BASE_PRESETS[0].id;
 
       function showError(msg) {
         if (statusPill) statusPill.textContent = "error";
@@ -482,13 +541,6 @@
         showError(`Async Error: ${reason}`);
       });
 
-      function formatPresetTitle(name) {
-        return String(name || "")
-          .replace(/\.[^.]+$/, "")
-          .replace(/[-_]+/g, " ")
-          .trim() || "صورة";
-      }
-
       function escapeAttr(val) {
         return String(val || "")
           .replace(/&/g, "&amp;")
@@ -497,51 +549,100 @@
           .replace(/>/g, "&gt;");
       }
 
-      function renderPresets(emptyMessage) {
-        assetsCount.textContent = `${presets.length} صور`;
+      function formatAssetTitle(name) {
+        return String(name || "")
+          .replace(/\.[^.]+$/, "")
+          .replace(/[-_]+/g, " ")
+          .trim() || "صورة";
+      }
 
-        if (!presets.length) {
+      function rebuildItems() {
+        const usedNames = new Set();
+
+        const presetsWithAssets = BASE_PRESETS.map((p) => {
+          const matched = assetFiles.find((f) => p.assetNames.includes(String(f.name || "").toLowerCase()));
+          if (matched) usedNames.add(matched.name);
+          return {
+            ...p,
+            url: matched ? (matched.url || `/assets/${encodeURIComponent(matched.name)}`) : "",
+            fileName: matched ? matched.name : ""
+          };
+        });
+
+        const extraAssets = assetFiles
+          .filter((f) => !usedNames.has(f.name))
+          .map((f, idx) => ({
+            id: `asset-${f.name || idx}`,
+            cat: "assets",
+            tag: "assets",
+            title: f.title || formatAssetTitle(f.name),
+            style: "cinematic",
+            ratio: "16:9",
+            quality: "1080p",
+            motion: "smooth dolly",
+            url: f.url || `/assets/${encodeURIComponent(f.name)}`,
+            fileName: f.name
+          }));
+
+        allItems = [...presetsWithAssets, ...extraAssets];
+        if (!allItems.some((x) => x.id === selectedId) && allItems.length) {
+          selectedId = allItems[0].id;
+        }
+      }
+
+      function applyPreset(item) {
+        selectedId = item.id;
+        if (item.style) document.getElementById("stylePreset").value = item.style;
+        if (item.ratio) document.getElementById("aspectRatio").value = item.ratio;
+        if (item.quality) document.getElementById("quality").value = item.quality;
+        if (item.motion) document.getElementById("cameraMotion").value = item.motion;
+        renderPresets();
+      }
+
+      function renderPresets() {
+        const items = activeCat === "all"
+          ? allItems
+          : allItems.filter((p) => p.cat === activeCat);
+
+        if (!items.length) {
           grid.innerHTML = `
             <article class="preset-card selected">
               <div class="art-box"><div class="photo-placeholder">صورة</div></div>
               <div class="preset-body">
                 <div class="preset-tag">assets</div>
-                <h3 class="preset-title">${escapeAttr(emptyMessage || "لا توجد صور بعد")}</h3>
-                <p class="preset-desc">ارفع صوراً داخل مجلد assets/ على GitHub ثم اضغط تحديث الصور.</p>
+                <h3 class="preset-title">لا توجد ملفات في هذا القسم</h3>
               </div>
             </article>
           `;
           return;
         }
 
-        grid.innerHTML = presets.map((p) => `
-          <article class="preset-card ${p.id === selectedId ? "selected" : ""}" data-id="${escapeAttr(p.id)}">
-            <div class="art-box">
-              <img
-                src="${escapeAttr(p.url)}"
-                alt="${escapeAttr(p.title)}"
-                loading="lazy"
-                onerror="this.outerHTML='<div class=&quot;photo-placeholder&quot;>صورة</div>';"
-              />
-            </div>
-            <div class="preset-body">
-              <div class="preset-tag">assets</div>
-              <h3 class="preset-title">${escapeAttr(p.title)}</h3>
-              <p class="preset-desc">${escapeAttr(p.name)}</p>
-            </div>
-          </article>
-        `).join("");
+        grid.innerHTML = items.map((p) => {
+          const mediaHtml = p.url
+            ? `<img src="${escapeAttr(p.url)}" alt="${escapeAttr(p.title)}" loading="lazy" onerror="this.outerHTML='<div class=&quot;photo-placeholder&quot;>صورة</div>';" />`
+            : `<div class="photo-placeholder">صورة</div>`;
+
+          return `
+            <article class="preset-card ${p.id === selectedId ? "selected" : ""}" data-id="${escapeAttr(p.id)}">
+              <div class="art-box">${mediaHtml}</div>
+              <div class="preset-body">
+                <div class="preset-tag">${escapeAttr(p.tag)}</div>
+                <h3 class="preset-title">${escapeAttr(p.title)}</h3>
+                ${p.fileName ? `<p class="preset-sub">${escapeAttr(p.fileName)}</p>` : ""}
+              </div>
+            </article>
+          `;
+        }).join("");
 
         grid.querySelectorAll(".preset-card").forEach((card) => {
           card.addEventListener("click", () => {
-            selectedId = card.dataset.id || "";
-            renderPresets();
+            const found = allItems.find((x) => x.id === card.dataset.id);
+            if (found) applyPreset(found);
           });
         });
       }
 
       async function loadAssetsFromFolder() {
-        assetsCount.textContent = "جاري القراءة...";
         try {
           const res = await fetch("/api/assets", { cache: "no-store" });
           const text = await res.text();
@@ -551,30 +652,21 @@
           } catch {
             data = null;
           }
-
-          if (!res.ok || !data) {
-            presets = [];
-            renderPresets(`تعذر قراءة /api/assets (${res.status})`);
-            return;
-          }
-
-          const files = Array.isArray(data.files) ? data.files : [];
-          presets = files.map((f, idx) => ({
-            id: f.name || `asset-${idx}`,
-            name: f.name || "",
-            title: f.title || formatPresetTitle(f.name),
-            url: f.url || `/assets/${encodeURIComponent(f.name || "")}`
-          }));
-
-          if (presets.length && !presets.some((p) => p.id === selectedId)) {
-            selectedId = presets[0].id;
-          }
-          renderPresets();
+          assetFiles = res.ok && data && Array.isArray(data.files) ? data.files : [];
         } catch {
-          presets = [];
-          renderPresets("خطأ في الاتصال بـ /api/assets");
+          assetFiles = [];
         }
+        rebuildItems();
+        renderPresets();
       }
+
+      tabs.querySelectorAll(".tab[data-cat]").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          activeCat = tab.dataset.cat;
+          tabs.querySelectorAll(".tab[data-cat]").forEach((t) => t.classList.toggle("active", t === tab));
+          renderPresets();
+        });
+      });
 
       function renderVideoResult(videoUrl) {
         const safeUrl = String(videoUrl);
@@ -635,7 +727,7 @@
           return;
         }
 
-        const selectedPreset = presets.find((p) => p.id === selectedId);
+        const selectedItem = allItems.find((x) => x.id === selectedId);
         const payload = {
           model,
           aspect_ratio: document.getElementById("aspectRatio").value,
@@ -643,7 +735,7 @@
           style_preset: document.getElementById("stylePreset").value,
           camera_motion: document.getElementById("cameraMotion").value,
           duration: Number(document.getElementById("duration").value),
-          reference_image: selectedPreset ? selectedPreset.url : null,
+          reference_image: selectedItem && selectedItem.url ? selectedItem.url : null,
           prompt
         };
 
@@ -689,6 +781,8 @@
       if (form) form.addEventListener("submit", startGeneration);
       if (submitBtn) submitBtn.addEventListener("click", startGeneration);
 
+      rebuildItems();
+      renderPresets();
       loadAssetsFromFolder();
       statusPill.textContent = "JS OK";
     })();
