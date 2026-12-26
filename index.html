@@ -255,18 +255,8 @@
     input:focus, select:focus, textarea:focus { border-color: var(--accent-2); }
     textarea { min-height: 112px; resize: vertical; line-height: 1.5; }
 
-    .actions {
-      margin-top: 16px;
-      display: grid;
-      grid-template-columns: 1.35fr 0.65fr;
-      gap: 10px;
-    }
-
-    @media (max-width: 560px) {
-      .actions { grid-template-columns: 1fr; }
-    }
-
     .cta {
+      margin-top: 16px;
       width: 100%;
       padding: 14px 18px;
       border: 0;
@@ -280,20 +270,6 @@
 
     .cta:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    .demo-btn {
-      width: 100%;
-      padding: 14px 14px;
-      border-radius: 16px;
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      background: rgba(56, 189, 248, 0.14);
-      color: #e0f2fe;
-      font-size: 0.95rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .demo-btn:hover { background: rgba(56, 189, 248, 0.24); }
-
     .stage {
       min-height: 310px;
       border-radius: 20px;
@@ -304,16 +280,38 @@
       justify-content: center;
       align-items: center;
       text-align: center;
-      padding: 14px;
-      gap: 10px;
+      padding: 18px;
+      gap: 12px;
     }
 
-    video, canvas.demo-canvas {
+    video {
       width: 100%;
-      max-height: 360px;
+      max-height: 380px;
       border-radius: 16px;
       background: #000;
-      display: block;
+    }
+
+    .video-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .download-btn {
+      padding: 11px 18px;
+      border-radius: 12px;
+      border: 0;
+      background: linear-gradient(135deg, var(--ok), #10b981);
+      color: #052e16;
+      font-weight: 800;
+      font-size: 0.92rem;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
     }
 
     .status-pill {
@@ -355,7 +353,7 @@
     <header class="hero">
       <div>
         <h1>استوديو توليد الفيديو بالذكاء الاصطناعي</h1>
-        <p>شخصيات • أنيميشن • كارتون • حيوانات — متصل بـ Replicate عبر Vercel Serverless + وضع Demo مجاني</p>
+        <p>شخصيات • أنيميشن • كارتون • حيوانات — متصل بـ Replicate عبر Vercel Serverless بدون أي مفاتيح في الواجهة</p>
       </div>
       <div class="badge"><span class="dot"></span> حماية السيرفر مفعّلة</div>
     </header>
@@ -388,6 +386,17 @@
             </select>
           </div>
           <div>
+            <label for="quality">الجودة (Quality)</label>
+            <select id="quality" name="quality" dir="ltr">
+              <option value="720p">720p (HD)</option>
+              <option value="1080p" selected>1080p (Full HD)</option>
+              <option value="4k">4K (Ultra HD)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
             <label for="stylePreset">الأسلوب البصري</label>
             <select id="stylePreset" name="style_preset">
               <option value="cinematic">سينمائي واقعي</option>
@@ -396,9 +405,6 @@
               <option value="wildlife documentary">وثائقي حيوانات</option>
             </select>
           </div>
-        </div>
-
-        <div class="grid-2">
           <div>
             <label for="cameraMotion">حركة الكاميرا</label>
             <select id="cameraMotion" name="camera_motion">
@@ -408,6 +414,9 @@
               <option value="slow push in">تقريب بطيء</option>
             </select>
           </div>
+        </div>
+
+        <div class="grid-2">
           <div>
             <label for="duration">المدة (ثواني)</label>
             <select id="duration" name="duration" dir="ltr">
@@ -416,18 +425,15 @@
               <option value="10">10s</option>
             </select>
           </div>
+          <div></div>
         </div>
 
         <label for="prompt">وصف المشهد (يفضل بالإنجليزية لأفضل نتيجة)</label>
         <textarea id="prompt" name="prompt" placeholder="اختر قالباً من الأعلى أو اكتب وصفاً تفصيلياً للمشهد..."></textarea>
 
-        <div class="actions">
-          <button class="cta" id="submitBtn" type="button">توليد الفيديو الآن</button>
-          <button class="demo-btn" id="demoBtn" type="button">معاينة تجريبية (Demo)</button>
-        </div>
-
+        <button class="cta" id="submitBtn" type="button">توليد الفيديو الآن</button>
         <div class="meta-note">
-          التوليد الحقيقي يمر عبر <code>/api/generate</code> ويحتاج رصيد في Replicate؛ أما <strong>Demo</strong> فيشغّل محاكاة حركة محلية بدون أي خصم.
+          يتم إرسال الطلب إلى <code>/api/generate</code> على سيرفرك، ويُقرأ <code>REPLICATE_API_TOKEN</code> من متغيرات البيئة في Vercel فقط، والتحميل يتم عبر <code>/api/download</code>.
         </div>
       </form>
 
@@ -438,7 +444,7 @@
         </div>
 
         <div class="stage" id="stage">
-          <p style="margin:0; color:var(--muted);">اختر قالباً أو اضغط <strong>معاينة تجريبية (Demo)</strong> لاختبار الحركة فورًا.</p>
+          <p style="margin:0; color:var(--muted);">اختر قالباً أو اكتب وصفك ثم اضغط <strong>توليد الفيديو الآن</strong>.</p>
         </div>
       </aside>
     </section>
@@ -452,19 +458,8 @@
       const stage = document.getElementById("stage");
       const statusPill = document.getElementById("statusPill");
       const submitBtn = document.getElementById("submitBtn");
-      const demoBtn = document.getElementById("demoBtn");
-
-      let demoRafId = null;
-
-      function stopDemoLoop() {
-        if (demoRafId !== null) {
-          cancelAnimationFrame(demoRafId);
-          demoRafId = null;
-        }
-      }
 
       function showError(msg) {
-        stopDemoLoop();
         if (statusPill) statusPill.textContent = "error";
         if (stage) {
           stage.innerHTML = `<div class="err-box">${String(msg || "حدث خطأ غير متوقع")}</div>`;
@@ -488,8 +483,8 @@
           title: "فارس المستقبل في ضباب النيون",
           style: "cinematic",
           ratio: "9:16",
+          quality: "1080p",
           motion: "slow push in",
-          accent: "#f59e0b",
           prompt: "Cyberpunk character portrait of a futuristic warrior in matte armor, glowing visor, rain reflections, volumetric rim light",
           svg: `<svg viewBox="0 0 240 156" fill="none">
             <circle cx="120" cy="78" r="46" fill="rgba(245,158,11,0.16)"/>
@@ -507,8 +502,8 @@
           title: "روح الغابة المضيئة",
           style: "anime",
           ratio: "16:9",
+          quality: "1080p",
           motion: "aerial drone orbit",
-          accent: "#38bdf8",
           prompt: "Anime forest spirit floating over bioluminescent ferns at twilight, floating embers, dramatic depth of field",
           svg: `<svg viewBox="0 0 240 156" fill="none">
             <circle cx="120" cy="78" r="52" fill="rgba(56,189,248,0.14)"/>
@@ -527,8 +522,8 @@
           title: "روبوت كارتون 3D مرح",
           style: "3d cartoon",
           ratio: "1:1",
+          quality: "1080p",
           motion: "smooth dolly",
-          accent: "#fb7185",
           prompt: "Pixar-inspired 3D cartoon little robot holding a glowing lantern, soft studio bounce lighting, expressive eyes",
           svg: `<svg viewBox="0 0 240 156" fill="none">
             <circle cx="120" cy="78" r="48" fill="rgba(251,113,133,0.15)"/>
@@ -547,8 +542,8 @@
           title: "ثعلب ثلجي عند الشروق",
           style: "wildlife documentary",
           ratio: "16:9",
+          quality: "1080p",
           motion: "dynamic tracking",
-          accent: "#22c55e",
           prompt: "Arctic fox leaping across fresh snow at golden sunrise, flying snow particles, crisp telephoto wildlife shot",
           svg: `<svg viewBox="0 0 240 156" fill="none">
             <circle cx="120" cy="78" r="48" fill="rgba(34,197,94,0.14)"/>
@@ -564,93 +559,12 @@
       let activeCat = "all";
       let selectedId = PRESETS[0].id;
 
-      function getCanvasSize(ratio) {
-        if (ratio === "9:16") return { w: 360, h: 640 };
-        if (ratio === "1:1") return { w: 480, h: 480 };
-        return { w: 640, h: 360 };
-      }
-
-      function runDemoPreview() {
-        stopDemoLoop();
-        const preset = PRESETS.find((p) => p.id === selectedId) || PRESETS[0];
-        const ratio = document.getElementById("aspectRatio").value;
-        const promptText = document.getElementById("prompt").value.trim() || preset.title;
-        const motion = document.getElementById("cameraMotion").value;
-        const { w, h } = getCanvasSize(ratio);
-
-        statusPill.textContent = "demo";
-        stage.innerHTML = `
-          <canvas class="demo-canvas" id="demoCanvas" width="${w}" height="${h}"></canvas>
-          <div style="font-size:0.82rem; color:var(--muted);">محاكاة معاينة محلية (بدون استهلاك رصيد Replicate)</div>
-        `;
-
-        const canvas = document.getElementById("demoCanvas");
-        const ctx = canvas.getContext("2d");
-        const particles = Array.from({ length: 36 }, (_, i) => ({
-          x: (i * 73) % w,
-          y: (i * 41) % h,
-          r: 1.5 + (i % 3),
-          s: 0.6 + (i % 4) * 0.35
-        }));
-
-        const start = performance.now();
-        function frame(now) {
-          const t = (now - start) / 1000;
-          const zoom = 1 + Math.sin(t * 0.8) * 0.05;
-          const panX = Math.cos(t * 0.7) * 16;
-
-          ctx.clearRect(0, 0, w, h);
-          const grad = ctx.createLinearGradient(0, 0, w, h);
-          grad.addColorStop(0, "#0b1120");
-          grad.addColorStop(0.55, "#162038");
-          grad.addColorStop(1, "#090d16");
-          ctx.fillStyle = grad;
-          ctx.fillRect(0, 0, w, h);
-
-          ctx.save();
-          ctx.translate(w / 2 + panX, h / 2);
-          ctx.scale(zoom, zoom);
-
-          ctx.beginPath();
-          ctx.arc(0, -h * 0.06, Math.min(w, h) * 0.24, 0, Math.PI * 2);
-          ctx.fillStyle = `${preset.accent}33`;
-          ctx.fill();
-
-          ctx.beginPath();
-          ctx.arc(0, -h * 0.06 + Math.sin(t * 2.2) * 10, Math.min(w, h) * 0.13, 0, Math.PI * 2);
-          ctx.fillStyle = preset.accent;
-          ctx.fill();
-          ctx.restore();
-
-          ctx.fillStyle = "rgba(248, 250, 252, 0.78)";
-          for (const p of particles) {
-            p.y += p.s;
-            p.x += Math.sin(t + p.r) * 0.5;
-            if (p.y > h) { p.y = -4; p.x = Math.random() * w; }
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-            ctx.fill();
-          }
-
-          ctx.fillStyle = "rgba(2, 6, 23, 0.65)";
-          ctx.fillRect(14, h - 76, w - 28, 62);
-          ctx.fillStyle = "#f8fafc";
-          ctx.font = "600 14px system-ui, sans-serif";
-          ctx.fillText(`DEMO • ${ratio} • ${motion}`, 26, h - 50);
-          ctx.fillStyle = "#94a3b8";
-          ctx.font = "12px system-ui, sans-serif";
-          ctx.fillText(promptText.slice(0, 68), 26, h - 28);
-
-          demoRafId = requestAnimationFrame(frame);
-        }
-        demoRafId = requestAnimationFrame(frame);
-      }
-
       function applyPreset(preset) {
         selectedId = preset.id;
         document.getElementById("prompt").value = preset.prompt;
         document.getElementById("stylePreset").value = preset.style;
         document.getElementById("aspectRatio").value = preset.ratio;
+        document.getElementById("quality").value = preset.quality || "1080p";
         document.getElementById("cameraMotion").value = preset.motion;
         renderPresets();
       }
@@ -686,6 +600,21 @@
         });
       });
 
+      function renderVideoResult(videoUrl) {
+        const safeUrl = String(videoUrl);
+        const quality = document.getElementById("quality").value || "1080p";
+        const fileName = `ai-video-${quality}-${Date.now()}.mp4`;
+        const proxyDownloadUrl = `/api/download?url=${encodeURIComponent(safeUrl)}&filename=${encodeURIComponent(fileName)}`;
+
+        stage.innerHTML = `
+          <video controls autoplay loop playsinline src="${safeUrl}"></video>
+          <div class="video-actions">
+            <a class="download-btn" href="${proxyDownloadUrl}" download="${fileName}">تحميل الفيديو على الجهاز (MP4)</a>
+            <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" style="color:var(--accent-2); font-size:0.9rem; align-self:center;">فتح في تبويب جديد</a>
+          </div>
+        `;
+      }
+
       async function parseJsonSafe(res) {
         const text = await res.text();
         try {
@@ -709,10 +638,7 @@
           if (data.status === "succeeded") {
             const videoUrl = Array.isArray(data.output) ? data.output[0] : data.output;
             if (!videoUrl) throw new Error("اكتمل التوليد لكن لم يرجع رابط فيديو.");
-            stage.innerHTML = `
-              <video controls autoplay loop playsinline src="${videoUrl}"></video>
-              <a href="${videoUrl}" target="_blank" rel="noopener noreferrer" style="color:var(--accent-2); font-size:0.9rem;">فتح الفيديو في تبويب جديد</a>
-            `;
+            renderVideoResult(videoUrl);
             return;
           }
 
@@ -725,7 +651,6 @@
 
       async function startGeneration(e) {
         if (e && typeof e.preventDefault === "function") e.preventDefault();
-        stopDemoLoop();
 
         const model = document.getElementById("model").value.trim();
         const prompt = document.getElementById("prompt").value.trim();
@@ -737,6 +662,7 @@
         const payload = {
           model,
           aspect_ratio: document.getElementById("aspectRatio").value,
+          quality: document.getElementById("quality").value,
           style_preset: document.getElementById("stylePreset").value,
           camera_motion: document.getElementById("cameraMotion").value,
           duration: Number(document.getElementById("duration").value),
@@ -763,7 +689,7 @@
           if (data.status === "succeeded" && data.output) {
             const videoUrl = Array.isArray(data.output) ? data.output[0] : data.output;
             statusPill.textContent = "succeeded";
-            stage.innerHTML = `<video controls autoplay loop playsinline src="${videoUrl}"></video>`;
+            renderVideoResult(videoUrl);
             return;
           }
 
@@ -783,7 +709,6 @@
 
       if (form) form.addEventListener("submit", startGeneration);
       if (submitBtn) submitBtn.addEventListener("click", startGeneration);
-      if (demoBtn) demoBtn.addEventListener("click", runDemoPreview);
 
       applyPreset(PRESETS[0]);
       statusPill.textContent = "JS OK";
