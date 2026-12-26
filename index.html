@@ -171,38 +171,27 @@
     }
 
     .art-box {
-      height: 156px;
-      display: grid;
-      place-items: center;
+      height: 190px;
+      position: relative;
       background: linear-gradient(160deg, rgba(255, 255, 255, 0.05), rgba(15, 23, 42, 0.85));
       overflow: hidden;
     }
 
-    .art-box svg { width: 100%; height: 100%; transition: transform 0.45s ease; }
-    .preset-card:hover .art-box svg { transform: scale(1.06); }
-
-    .anim-float { animation: bob 3.2s ease-in-out infinite; transform-origin: center; }
-    .anim-pulse { animation: pulseScale 2.4s ease-in-out infinite; transform-origin: center; }
-    .anim-swing { animation: swing 3.4s ease-in-out infinite; transform-origin: 120px 26px; }
-
-    @keyframes bob {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-7px); }
+    .art-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+      display: block;
+      transition: transform 0.45s ease;
     }
 
-    @keyframes pulseScale {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.08); }
-    }
-
-    @keyframes swing {
-      0%, 100% { transform: rotate(-4deg); }
-      50% { transform: rotate(4deg); }
-    }
+    .preset-card:hover .art-box img { transform: scale(1.06); }
 
     .preset-body { padding: 12px 14px 14px; }
     .preset-tag { font-size: 0.74rem; color: var(--accent); font-weight: 700; }
     .preset-title { margin: 4px 0 0; font-size: 0.98rem; font-weight: 700; }
+    .preset-desc { margin: 6px 0 0; font-size: 0.8rem; color: var(--muted); line-height: 1.45; }
 
     .workspace {
       margin-top: 22px;
@@ -359,7 +348,7 @@
     </header>
 
     <div class="section-title">
-      <h2>قوالب جاهزة متحركة</h2>
+      <h2>قوالب جاهزة بصور</h2>
       <div class="tabs" id="tabs">
         <button class="tab active" data-cat="all" type="button">الكل</button>
         <button class="tab" data-cat="characters" type="button">شخصيات</button>
@@ -480,75 +469,49 @@
           id: "char-knight",
           cat: "characters",
           tag: "شخصيات",
-          title: "فارس المستقبل في ضباب النيون",
+          title: "فارس مدرّع على حصان",
+          desc: "مشهد ملحمي لفارس بدرع معدني وراية ترفرف في ضوء النهار.",
+          img: "./assets/knight.jpg",
           style: "cinematic",
           ratio: "9:16",
           quality: "1080p",
-          motion: "slow push in",
-          svg: `<svg viewBox="0 0 240 156" fill="none">
-            <circle cx="120" cy="78" r="46" fill="rgba(245,158,11,0.16)"/>
-            <g class="anim-float">
-              <path d="M92 128c4-22 15-34 28-34s24 12 28 34" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
-              <rect x="94" y="42" width="52" height="54" rx="18" fill="#0f172a" stroke="#38bdf8" stroke-width="2.2"/>
-              <path d="M102 68h36" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
-            </g>
-          </svg>`
+          motion: "slow push in"
+        },
+        {
+          id: "ani-cat-snow",
+          cat: "animals",
+          tag: "حيوانات",
+          title: "قطة بيضاء في الثلج",
+          desc: "قطة بيضاء بقبعة ووشاح أزرق تسير وسط تساقط الثلوج.",
+          img: "./assets/cat-snow.jpg",
+          style: "wildlife documentary",
+          ratio: "9:16",
+          quality: "1080p",
+          motion: "dynamic tracking"
         },
         {
           id: "anim-spirit",
           cat: "animation",
           tag: "أنيميشن",
           title: "روح الغابة المضيئة",
+          desc: "إضاءة خيالية وأجواء غابة متحركة بتفاصيل ناعمة.",
+          img: "./assets/spirit.jpg",
           style: "anime",
           ratio: "16:9",
           quality: "1080p",
-          motion: "aerial drone orbit",
-          svg: `<svg viewBox="0 0 240 156" fill="none">
-            <circle cx="120" cy="78" r="52" fill="rgba(56,189,248,0.14)"/>
-            <g class="anim-swing">
-              <circle cx="120" cy="72" r="28" fill="#164e63" stroke="#38bdf8" stroke-width="2.2"/>
-              <circle cx="110" cy="69" r="4.5" fill="#fff"/>
-              <circle cx="130" cy="69" r="4.5" fill="#fff"/>
-              <path d="M113 82q7 6 14 0" stroke="#fde047" stroke-width="2.5" stroke-linecap="round"/>
-            </g>
-          </svg>`
+          motion: "aerial drone orbit"
         },
         {
           id: "cart-bot",
           cat: "cartoon",
           tag: "كارتون",
           title: "روبوت كارتون 3D مرح",
+          desc: "شخصية كارتونية ثلاثية الأبعاد بإضاءة استوديو واضحة.",
+          img: "./assets/bot.jpg",
           style: "3d cartoon",
           ratio: "1:1",
           quality: "1080p",
-          motion: "smooth dolly",
-          svg: `<svg viewBox="0 0 240 156" fill="none">
-            <circle cx="120" cy="78" r="48" fill="rgba(251,113,133,0.15)"/>
-            <g class="anim-pulse">
-              <rect x="86" y="44" width="68" height="62" rx="22" fill="#f8fafc" stroke="#fb7185" stroke-width="3"/>
-              <circle cx="106" cy="72" r="7" fill="#0f172a"/>
-              <circle cx="134" cy="72" r="7" fill="#0f172a"/>
-              <path d="M108 90q12 9 24 0" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>
-            </g>
-          </svg>`
-        },
-        {
-          id: "ani-fox",
-          cat: "animals",
-          tag: "حيوانات",
-          title: "ثعلب ثلجي عند الشروق",
-          style: "wildlife documentary",
-          ratio: "16:9",
-          quality: "1080p",
-          motion: "dynamic tracking",
-          svg: `<svg viewBox="0 0 240 156" fill="none">
-            <circle cx="120" cy="78" r="48" fill="rgba(34,197,94,0.14)"/>
-            <g class="anim-float">
-              <polygon points="88,96 102,48 120,76 138,48 152,96 120,116" fill="#ea580c" stroke="#fed7aa" stroke-width="2.2"/>
-              <circle cx="108" cy="84" r="4" fill="#0f172a"/>
-              <circle cx="132" cy="84" r="4" fill="#0f172a"/>
-            </g>
-          </svg>`
+          motion: "smooth dolly"
         }
       ];
 
@@ -571,10 +534,13 @@
 
         grid.innerHTML = items.map((p) => `
           <article class="preset-card ${p.id === selectedId ? "selected" : ""}" data-id="${p.id}">
-            <div class="art-box">${p.svg}</div>
+            <div class="art-box">
+              <img src="${p.img}" alt="${p.title}" loading="lazy" />
+            </div>
             <div class="preset-body">
               <div class="preset-tag">${p.tag}</div>
               <h3 class="preset-title">${p.title}</h3>
+              <p class="preset-desc">${p.desc}</p>
             </div>
           </article>
         `).join("");
