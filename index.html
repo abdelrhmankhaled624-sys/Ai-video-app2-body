@@ -7,8 +7,8 @@
   <style>
     :root {
       --bg: #070910;
-      --surface: rgba(17, 22, 36, 0.78);
-      --surface-strong: rgba(24, 31, 50, 0.94);
+      --surface: rgba(17, 22, 36, 0.82);
+      --surface-strong: rgba(24, 31, 50, 0.95);
       --border: rgba(255, 255, 255, 0.12);
       --text: #f8fafc;
       --muted: #94a3b8;
@@ -35,7 +35,6 @@
 
     .ambient-orb {
       position: fixed;
-      inset: auto;
       width: 340px;
       height: 340px;
       border-radius: 50%;
@@ -78,7 +77,6 @@
     .hero h1 {
       margin: 0 0 6px;
       font-size: clamp(1.35rem, 2.8vw, 2rem);
-      letter-spacing: -0.02em;
     }
 
     .hero p {
@@ -154,19 +152,17 @@
     }
 
     .preset-card {
-      position: relative;
       border-radius: 20px;
       overflow: hidden;
       background: var(--surface-strong);
       border: 1px solid var(--border);
       cursor: pointer;
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.28s ease;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease;
     }
 
     .preset-card:hover {
       transform: translateY(-5px);
       border-color: rgba(245, 158, 11, 0.65);
-      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.5);
     }
 
     .preset-card.selected {
@@ -179,19 +175,11 @@
       display: grid;
       place-items: center;
       background: linear-gradient(160deg, rgba(255, 255, 255, 0.05), rgba(15, 23, 42, 0.85));
-      position: relative;
       overflow: hidden;
     }
 
-    .art-box svg {
-      width: 100%;
-      height: 100%;
-      transition: transform 0.45s ease;
-    }
-
-    .preset-card:hover .art-box svg {
-      transform: scale(1.06);
-    }
+    .art-box svg { width: 100%; height: 100%; transition: transform 0.45s ease; }
+    .preset-card:hover .art-box svg { transform: scale(1.06); }
 
     .anim-float { animation: bob 3.2s ease-in-out infinite; transform-origin: center; }
     .anim-pulse { animation: pulseScale 2.4s ease-in-out infinite; transform-origin: center; }
@@ -212,22 +200,9 @@
       50% { transform: rotate(4deg); }
     }
 
-    .preset-body {
-      padding: 12px 14px 14px;
-    }
-
-    .preset-tag {
-      font-size: 0.74rem;
-      color: var(--accent);
-      font-weight: 700;
-      text-transform: uppercase;
-    }
-
-    .preset-title {
-      margin: 4px 0 0;
-      font-size: 0.98rem;
-      font-weight: 700;
-    }
+    .preset-body { padding: 12px 14px 14px; }
+    .preset-tag { font-size: 0.74rem; color: var(--accent); font-weight: 700; }
+    .preset-title { margin: 4px 0 0; font-size: 0.98rem; font-weight: 700; }
 
     .workspace {
       margin-top: 22px;
@@ -275,18 +250,10 @@
       color: var(--text);
       font-size: 0.94rem;
       outline: none;
-      transition: border-color 0.2s ease;
     }
 
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--accent-2);
-    }
-
-    textarea {
-      min-height: 112px;
-      resize: vertical;
-      line-height: 1.5;
-    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent-2); }
+    textarea { min-height: 112px; resize: vertical; line-height: 1.5; }
 
     .cta {
       margin-top: 16px;
@@ -299,10 +266,8 @@
       color: #090b12;
       background: linear-gradient(135deg, var(--accent), #38bdf8);
       cursor: pointer;
-      transition: transform 0.18s ease, opacity 0.2s ease;
     }
 
-    .cta:hover:not(:disabled) { transform: translateY(-2px); }
     .cta:disabled { opacity: 0.6; cursor: not-allowed; }
 
     .stage {
@@ -343,7 +308,10 @@
       border-radius: 14px;
       font-size: 0.88rem;
       white-space: pre-wrap;
+      word-break: break-word;
       width: 100%;
+      text-align: left;
+      direction: ltr;
     }
 
     .meta-note {
@@ -381,9 +349,9 @@
     <section class="showcase-grid" id="presetsGrid"></section>
 
     <section class="workspace">
-      <form class="panel" id="genForm">
+      <form class="panel" id="genForm" onsubmit="return false;">
         <label for="model">الموديل أو النسخة (Model / Version)</label>
-        <input id="model" name="model" value="xai/grok-imagine-video" dir="ltr" required />
+        <input id="model" name="model" value="xai/grok-imagine-video" dir="ltr" />
 
         <div class="grid-2">
           <div>
@@ -426,9 +394,9 @@
         </div>
 
         <label for="prompt">وصف المشهد (يفضل بالإنجليزية لأفضل نتيجة)</label>
-        <textarea id="prompt" name="prompt" placeholder="اختر قالباً من الأعلى أو اكتب وصفاً تفصيلياً للمشهد..." required></textarea>
+        <textarea id="prompt" name="prompt" placeholder="اختر قالباً من الأعلى أو اكتب وصفاً تفصيلياً للمشهد..."></textarea>
 
-        <button class="cta" id="submitBtn" type="submit">توليد الفيديو الآن</button>
+        <button class="cta" id="submitBtn" type="button">توليد الفيديو الآن</button>
         <div class="meta-note">
           يتم إرسال الطلب إلى <code>/api/generate</code> على سيرفرك، ويُقرأ <code>REPLICATE_API_TOKEN</code> من متغيرات البيئة في Vercel فقط.
         </div>
@@ -437,7 +405,7 @@
       <aside class="panel">
         <div class="section-title" style="margin: 0 0 12px;">
           <h2>شاشة المعاينة الحية</h2>
-          <span class="status-pill" id="statusPill">جاهز</span>
+          <span class="status-pill" id="statusPill">جاري التحميل...</span>
         </div>
 
         <div class="stage" id="stage">
@@ -448,184 +416,250 @@
   </main>
 
   <script>
-    const PRESETS = [
-      {
-        id: "char-knight",
-        cat: "characters",
-        tag: "شخصيات",
-        title: "فارس المستقبل في ضباب النيون",
-        style: "cinematic",
-        ratio: "9:16",
-        motion: "slow push in",
-        prompt: "Cyberpunk character portrait of a futuristic warrior in matte armor, glowing visor, rain reflections, volumetric rim light",
-        svg: `<svg viewBox="0 0 240 156" fill="none">
-          <circle cx="120" cy="78" r="46" fill="rgba(245,158,11,0.16)"/>
-          <g class="anim-float">
-            <path d="M92 128c4-22 15-34 28-34s24 12 28 34" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
-            <rect x="94" y="42" width="52" height="54" rx="18" fill="#0f172a" stroke="#38bdf8" stroke-width="2.2"/>
-            <path d="M102 68h36" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
-          </g>
-        </svg>`
-      },
-      {
-        id: "anim-spirit",
-        cat: "animation",
-        tag: "أنيميشن",
-        title: "روح الغابة المضيئة",
-        style: "anime",
-        ratio: "16:9",
-        motion: "aerial drone orbit",
-        prompt: "Anime forest spirit floating over bioluminescent ferns at twilight, floating embers, dramatic depth of field",
-        svg: `<svg viewBox="0 0 240 156" fill="none">
-          <circle cx="120" cy="78" r="52" fill="rgba(56,189,248,0.14)"/>
-          <g class="anim-swing">
-            <circle cx="120" cy="72" r="28" fill="#164e63" stroke="#38bdf8" stroke-width="2.2"/>
-            <circle cx="110" cy="69" r="4.5" fill="#fff"/>
-            <circle cx="130" cy="69" r="4.5" fill="#fff"/>
-            <path d="M113 82q7 6 14 0" stroke="#fde047" stroke-width="2.5" stroke-linecap="round"/>
-          </g>
-        </svg>`
-      },
-      {
-        id: "cart-bot",
-        cat: "cartoon",
-        tag: "كارتون",
-        title: "روبوت كارتون 3D مرح",
-        style: "3d cartoon",
-        ratio: "1:1",
-        motion: "smooth dolly",
-        prompt: "Pixar-inspired 3D cartoon little robot holding a glowing lantern, soft studio bounce lighting, expressive eyes",
-        svg: `<svg viewBox="0 0 240 156" fill="none">
-          <circle cx="120" cy="78" r="48" fill="rgba(251,113,133,0.15)"/>
-          <g class="anim-pulse">
-            <rect x="86" y="44" width="68" height="62" rx="22" fill="#f8fafc" stroke="#fb7185" stroke-width="3"/>
-            <circle cx="106" cy="72" r="7" fill="#0f172a"/>
-            <circle cx="134" cy="72" r="7" fill="#0f172a"/>
-            <path d="M108 90q12 9 24 0" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>
-          </g>
-        </svg>`
-      },
-      {
-        id: "ani-fox",
-        cat: "animals",
-        tag: "حيوانات",
-        title: "ثعلب ثلجي عند الشروق",
-        style: "wildlife documentary",
-        ratio: "16:9",
-        motion: "dynamic tracking",
-        prompt: "Arctic fox leaping across fresh snow at golden sunrise, flying snow particles, crisp telephoto wildlife shot",
-        svg: `<svg viewBox="0 0 240 156" fill="none">
-          <circle cx="120" cy="78" r="48" fill="rgba(34,197,94,0.14)"/>
-          <g class="anim-float">
-            <polygon points="88,96 102,48 120,76 138,48 152,96 120,116" fill="#ea580c" stroke="#fed7aa" stroke-width="2.2"/>
-            <circle cx="108" cy="84" r="4" fill="#0f172a"/>
-            <circle cx="132" cy="84" r="4" fill="#0f172a"/>
-          </g>
-        </svg>`
+    (function () {
+      const grid = document.getElementById("presetsGrid");
+      const tabs = document.getElementById("tabs");
+      const form = document.getElementById("genForm");
+      const stage = document.getElementById("stage");
+      const statusPill = document.getElementById("statusPill");
+      const submitBtn = document.getElementById("submitBtn");
+
+      function showError(msg) {
+        if (statusPill) statusPill.textContent = "error";
+        if (stage) {
+          stage.innerHTML = `<div class="err-box">${String(msg || "حدث خطأ غير متوقع")}</div>`;
+        }
       }
-    ];
 
-    const grid = document.getElementById("presetsGrid");
-    const tabs = document.getElementById("tabs");
-    const form = document.getElementById("genForm");
-    const stage = document.getElementById("stage");
-    const statusPill = document.getElementById("statusPill");
-    const submitBtn = document.getElementById("submitBtn");
+      window.addEventListener("error", (ev) => {
+        showError(`JS Error: ${ev.message} (${ev.lineno || "?"})`);
+      });
 
-    let activeCat = "all";
-    let selectedId = PRESETS[0].id;
+      window.addEventListener("unhandledrejection", (ev) => {
+        const reason = ev.reason && ev.reason.message ? ev.reason.message : String(ev.reason || "Promise rejected");
+        showError(`Async Error: ${reason}`);
+      });
 
-    function applyPreset(preset) {
-      selectedId = preset.id;
-      document.getElementById("prompt").value = preset.prompt;
-      document.getElementById("stylePreset").value = preset.style;
-      document.getElementById("aspectRatio").value = preset.ratio;
-      document.getElementById("cameraMotion").value = preset.motion;
-      renderPresets();
-    }
+      const PRESETS = [
+        {
+          id: "char-knight",
+          cat: "characters",
+          tag: "شخصيات",
+          title: "فارس المستقبل في ضباب النيون",
+          style: "cinematic",
+          ratio: "9:16",
+          motion: "slow push in",
+          prompt: "Cyberpunk character portrait of a futuristic warrior in matte armor, glowing visor, rain reflections, volumetric rim light",
+          svg: `<svg viewBox="0 0 240 156" fill="none">
+            <circle cx="120" cy="78" r="46" fill="rgba(245,158,11,0.16)"/>
+            <g class="anim-float">
+              <path d="M92 128c4-22 15-34 28-34s24 12 28 34" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+              <rect x="94" y="42" width="52" height="54" rx="18" fill="#0f172a" stroke="#38bdf8" stroke-width="2.2"/>
+              <path d="M102 68h36" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
+            </g>
+          </svg>`
+        },
+        {
+          id: "anim-spirit",
+          cat: "animation",
+          tag: "أنيميشن",
+          title: "روح الغابة المضيئة",
+          style: "anime",
+          ratio: "16:9",
+          motion: "aerial drone orbit",
+          prompt: "Anime forest spirit floating over bioluminescent ferns at twilight, floating embers, dramatic depth of field",
+          svg: `<svg viewBox="0 0 240 156" fill="none">
+            <circle cx="120" cy="78" r="52" fill="rgba(56,189,248,0.14)"/>
+            <g class="anim-swing">
+              <circle cx="120" cy="72" r="28" fill="#164e63" stroke="#38bdf8" stroke-width="2.2"/>
+              <circle cx="110" cy="69" r="4.5" fill="#fff"/>
+              <circle cx="130" cy="69" r="4.5" fill="#fff"/>
+              <path d="M113 82q7 6 14 0" stroke="#fde047" stroke-width="2.5" stroke-linecap="round"/>
+            </g>
+          </svg>`
+        },
+        {
+          id: "cart-bot",
+          cat: "cartoon",
+          tag: "كارتون",
+          title: "روبوت كارتون 3D مرح",
+          style: "3d cartoon",
+          ratio: "1:1",
+          motion: "smooth dolly",
+          prompt: "Pixar-inspired 3D cartoon little robot holding a glowing lantern, soft studio bounce lighting, expressive eyes",
+          svg: `<svg viewBox="0 0 240 156" fill="none">
+            <circle cx="120" cy="78" r="48" fill="rgba(251,113,133,0.15)"/>
+            <g class="anim-pulse">
+              <rect x="86" y="44" width="68" height="62" rx="22" fill="#f8fafc" stroke="#fb7185" stroke-width="3"/>
+              <circle cx="106" cy="72" r="7" fill="#0f172a"/>
+              <circle cx="134" cy="72" r="7" fill="#0f172a"/>
+              <path d="M108 90q12 9 24 0" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>
+            </g>
+          </svg>`
+        },
+        {
+          id: "ani-fox",
+          cat: "animals",
+          tag: "حيوانات",
+          title: "ثعلب ثلجي عند الشروق",
+          style: "wildlife documentary",
+          ratio: "16:9",
+          motion: "dynamic tracking",
+          prompt: "Arctic fox leaping across fresh snow at golden sunrise, flying snow particles, crisp telephoto wildlife shot",
+          svg: `<svg viewBox="0 0 240 156" fill="none">
+            <circle cx="120" cy="78" r="48" fill="rgba(34,197,94,0.14)"/>
+            <g class="anim-float">
+              <polygon points="88,96 102,48 120,76 138,48 152,96 120,116" fill="#ea580c" stroke="#fed7aa" stroke-width="2.2"/>
+              <circle cx="108" cy="84" r="4" fill="#0f172a"/>
+              <circle cx="132" cy="84" r="4" fill="#0f172a"/>
+            </g>
+          </svg>`
+        }
+      ];
 
-    function renderPresets() {
-      const items = activeCat === "all"
-        ? PRESETS
-        : PRESETS.filter((p) => p.cat === activeCat);
+      let activeCat = "all";
+      let selectedId = PRESETS[0].id;
 
-      grid.innerHTML = items.map((p) => `
-        <article class="preset-card ${p.id === selectedId ? "selected" : ""}" data-id="${p.id}">
-          <div class="art-box">${p.svg}</div>
-          <div class="preset-body">
-            <div class="preset-tag">${p.tag}</div>
-            <h3 class="preset-title">${p.title}</h3>
-          </div>
-        </article>
-      `).join("");
+      function applyPreset(preset) {
+        selectedId = preset.id;
+        document.getElementById("prompt").value = preset.prompt;
+        document.getElementById("stylePreset").value = preset.style;
+        document.getElementById("aspectRatio").value = preset.ratio;
+        document.getElementById("cameraMotion").value = preset.motion;
+        renderPresets();
+      }
 
-      grid.querySelectorAll(".preset-card").forEach((card) => {
-        card.addEventListener("click", () => {
-          const found = PRESETS.find((x) => x.id === card.dataset.id);
-          if (found) applyPreset(found);
+      function renderPresets() {
+        const items = activeCat === "all"
+          ? PRESETS
+          : PRESETS.filter((p) => p.cat === activeCat);
+
+        grid.innerHTML = items.map((p) => `
+          <article class="preset-card ${p.id === selectedId ? "selected" : ""}" data-id="${p.id}">
+            <div class="art-box">${p.svg}</div>
+            <div class="preset-body">
+              <div class="preset-tag">${p.tag}</div>
+              <h3 class="preset-title">${p.title}</h3>
+            </div>
+          </article>
+        `).join("");
+
+        grid.querySelectorAll(".preset-card").forEach((card) => {
+          card.addEventListener("click", () => {
+            const found = PRESETS.find((x) => x.id === card.dataset.id);
+            if (found) applyPreset(found);
+          });
+        });
+      }
+
+      tabs.querySelectorAll(".tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          activeCat = tab.dataset.cat;
+          tabs.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t === tab));
+          renderPresets();
         });
       });
-    }
 
-    tabs.querySelectorAll(".tab").forEach((tab) => {
-      tab.addEventListener("click", () => {
-        activeCat = tab.dataset.cat;
-        tabs.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t === tab));
-        renderPresets();
-      });
-    });
+      async function parseJsonSafe(res) {
+        const text = await res.text();
+        try {
+          return { data: JSON.parse(text), raw: text };
+        } catch {
+          return { data: null, raw: text };
+        }
+      }
 
-    async function pollPrediction(id) {
-      for (let i = 0; i < 60; i++) {
-        await new Promise((r) => setTimeout(r, 3000));
-        const res = await fetch(`/api/predictions/${encodeURIComponent(id)}`);
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "تعذر متابعة حالة التوليد");
+      async function pollPrediction(id) {
+        for (let i = 0; i < 60; i++) {
+          await new Promise((r) => setTimeout(r, 3000));
+          const res = await fetch(`/api/predictions/${encodeURIComponent(id)}`, { cache: "no-store" });
+          const { data, raw } = await parseJsonSafe(res);
+          if (!res.ok || !data) {
+            throw new Error((data && data.error) || `HTTP ${res.status}: ${raw.slice(0, 300)}`);
+          }
 
-        statusPill.textContent = data.status || "processing";
+          statusPill.textContent = data.status || "processing";
 
-        if (data.status === "succeeded") {
-          const videoUrl = Array.isArray(data.output) ? data.output[0] : data.output;
-          if (!videoUrl) throw new Error("اكتمل التوليد لكن لم يرجع رابط فيديو.");
-          stage.innerHTML = `
-            <video controls autoplay loop playsinline src="${videoUrl}"></video>
-            <a href="${videoUrl}" target="_blank" rel="noopener noreferrer" style="color:var(--accent-2); font-size:0.9rem;">فتح الفيديو في تبويب جديد</a>
-          `;
+          if (data.status === "succeeded") {
+            const videoUrl = Array.isArray(data.output) ? data.output[0] : data.output;
+            if (!videoUrl) throw new Error("اكتمل التوليد لكن لم يرجع رابط فيديو.");
+            stage.innerHTML = `
+              <video controls autoplay loop playsinline src="${videoUrl}"></video>
+              <a href="${videoUrl}" target="_blank" rel="noopener noreferrer" style="color:var(--accent-2); font-size:0.9rem;">فتح الفيديو في تبويب جديد</a>
+            `;
+            return;
+          }
+
+          if (data.status === "failed" || data.status === "canceled") {
+            throw new Error(data.error || "فشل توليد الفيديو على Replicate.");
+          }
+        }
+        throw new Error("انتهت مهلة الانتظار، أعد المحاولة بعد قليل.");
+      }
+
+      async function startGeneration(e) {
+        if (e && typeof e.preventDefault === "function") e.preventDefault();
+
+        const model = document.getElementById("model").value.trim();
+        const prompt = document.getElementById("prompt").value.trim();
+        if (!model || !prompt) {
+          showError("يرجى إدخال اسم الموديل ووصف المشهد أولاً.");
           return;
         }
 
-        if (data.status === "failed" || data.status === "canceled") {
-          throw new Error(data.error || "فشل توليد الفيديو على Replicate.");
+        const payload = {
+          model,
+          aspect_ratio: document.getElementById("aspectRatio").value,
+          style_preset: document.getElementById("stylePreset").value,
+          camera_motion: document.getElementById("cameraMotion").value,
+          duration: Number(document.getElementById("duration").value),
+          prompt
+        };
+
+        submitBtn.disabled = true;
+        statusPill.textContent = "sending";
+        stage.innerHTML = `<div class="status-pill">جاري إرسال الطلب إلى /api/generate...</div>`;
+
+        try {
+          const res = await fetch("/api/generate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            cache: "no-store",
+            body: JSON.stringify(payload)
+          });
+
+          const { data, raw } = await parseJsonSafe(res);
+          if (!res.ok || !data) {
+            throw new Error((data && data.error) || `HTTP ${res.status}: ${raw.slice(0, 300)}`);
+          }
+
+          if (data.status === "succeeded" && data.output) {
+            const videoUrl = Array.isArray(data.output) ? data.output[0] : data.output;
+            statusPill.textContent = "succeeded";
+            stage.innerHTML = `<video controls autoplay loop playsinline src="${videoUrl}"></video>`;
+            return;
+          }
+
+          if (!data.id) {
+            throw new Error(`لم يرجع Prediction ID من السيرفر: ${raw.slice(0, 300)}`);
+          }
+
+          statusPill.textContent = data.status || "starting";
+          stage.innerHTML = `<div>تم بدء المهمة (ID: <code>${data.id}</code>) — جاري التوليد...</div>`;
+          await pollPrediction(data.id);
+        } catch (err) {
+          showError(err && err.message ? err.message : String(err));
+        } finally {
+          submitBtn.disabled = false;
         }
       }
-      throw new Error("انتهت مهلة الانتظار، أعد المحاولة بعد قليل.");
-    }
 
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const payload = {
-        model: document.getElementById("model").value.trim(),
-        aspect_ratio: document.getElementById("aspectRatio").value,
-        style_preset: document.getElementById("stylePreset").value,
-        camera_motion: document.getElementById("cameraMotion").value,
-        duration: Number(document.getElementById("duration").value),
-        prompt: document.getElementById("prompt").value.trim()
-      };
+      if (form) form.addEventListener("submit", startGeneration);
+      if (submitBtn) submitBtn.addEventListener("click", startGeneration);
 
-      submitBtn.disabled = true;
-      statusPill.textContent = "sending";
-      stage.innerHTML = `<div class="status-pill">جاري إرسال الطلب إلى السيرفر...</div>`;
-
-      try {
-        const res = await fetch("/api/generate", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "فشل إرسال الطلب");
-
-        if (data.status === "succeeded" && data.output) {
-          const videoUrl = Array.isArray(data.output) ? data.output[0] : data.output;
-          statusPill.textContent = "succeeded";
-          stage.innerHTML = `<video controls autoplay loop playsinline src="${videoUrl}"></video>`;
+      applyPreset(PRESETS[0]);
+      statusPill.textContent = "JS OK";
+    })();
+  </script>
+</body>
+</html>
