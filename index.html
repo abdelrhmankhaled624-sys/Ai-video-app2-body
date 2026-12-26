@@ -429,7 +429,7 @@
         </div>
 
         <label for="prompt">وصف المشهد (يفضل بالإنجليزية لأفضل نتيجة)</label>
-        <textarea id="prompt" name="prompt" placeholder="اختر قالباً من الأعلى أو اكتب وصفاً تفصيلياً للمشهد..."></textarea>
+        <textarea id="prompt" name="prompt" placeholder="اكتب وصفاً تفصيلياً للمشهد بنفسك..."></textarea>
 
         <button class="cta" id="submitBtn" type="button">توليد الفيديو الآن</button>
         <div class="meta-note">
@@ -444,7 +444,7 @@
         </div>
 
         <div class="stage" id="stage">
-          <p style="margin:0; color:var(--muted);">اختر قالباً أو اكتب وصفك ثم اضغط <strong>توليد الفيديو الآن</strong>.</p>
+          <p style="margin:0; color:var(--muted);">اكتب وصفك ثم اضغط <strong>توليد الفيديو الآن</strong>.</p>
         </div>
       </aside>
     </section>
@@ -485,7 +485,6 @@
           ratio: "9:16",
           quality: "1080p",
           motion: "slow push in",
-          prompt: "Cyberpunk character portrait of a futuristic warrior in matte armor, glowing visor, rain reflections, volumetric rim light",
           svg: `<svg viewBox="0 0 240 156" fill="none">
             <circle cx="120" cy="78" r="46" fill="rgba(245,158,11,0.16)"/>
             <g class="anim-float">
@@ -504,7 +503,6 @@
           ratio: "16:9",
           quality: "1080p",
           motion: "aerial drone orbit",
-          prompt: "Anime forest spirit floating over bioluminescent ferns at twilight, floating embers, dramatic depth of field",
           svg: `<svg viewBox="0 0 240 156" fill="none">
             <circle cx="120" cy="78" r="52" fill="rgba(56,189,248,0.14)"/>
             <g class="anim-swing">
@@ -524,7 +522,6 @@
           ratio: "1:1",
           quality: "1080p",
           motion: "smooth dolly",
-          prompt: "Pixar-inspired 3D cartoon little robot holding a glowing lantern, soft studio bounce lighting, expressive eyes",
           svg: `<svg viewBox="0 0 240 156" fill="none">
             <circle cx="120" cy="78" r="48" fill="rgba(251,113,133,0.15)"/>
             <g class="anim-pulse">
@@ -544,7 +541,6 @@
           ratio: "16:9",
           quality: "1080p",
           motion: "dynamic tracking",
-          prompt: "Arctic fox leaping across fresh snow at golden sunrise, flying snow particles, crisp telephoto wildlife shot",
           svg: `<svg viewBox="0 0 240 156" fill="none">
             <circle cx="120" cy="78" r="48" fill="rgba(34,197,94,0.14)"/>
             <g class="anim-float">
@@ -561,7 +557,6 @@
 
       function applyPreset(preset) {
         selectedId = preset.id;
-        document.getElementById("prompt").value = preset.prompt;
         document.getElementById("stylePreset").value = preset.style;
         document.getElementById("aspectRatio").value = preset.ratio;
         document.getElementById("quality").value = preset.quality || "1080p";
